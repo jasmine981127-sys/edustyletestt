@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭互動模式測驗</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+
+:root {
+  --white: #FFFFFF;
+  --surface: #F7F7F8;
+  --border: #E4E4E7;
+  --border-light: #EFEFEF;
+  --text: #18181B;
+  --text-secondary: #71717A;
+  --text-muted: #A1A1AA;
+  --metal-1: #F0F0F2;
+  --metal-2: #D8D9DE;
+  --metal-3: #B0B2BA;
+  --metal-4: #8A8C96;
+  --metal-dark: #52545E;
+  --metal-shine: linear-gradient(135deg,#FEFEFE 0%,#D4D5DA 30%,#A8AAAF 55%,#D0D1D6 80%,#F2F2F4 100%);
+  --metal-soft: linear-gradient(135deg,#F8F8FA 0%,#E2E3E8 40%,#C8CAD0 70%,#E0E1E6 100%);
+  --metal-bar: linear-gradient(90deg,#C8CACF 0%,#E8E9EC 40%,#B0B2B8 70%,#D4D5DA 100%);
+  --shadow-soft: 0 1px 12px rgba(0,0,0,0.05);
+  --shadow-medium: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-strong: 0 8px 48px rgba(0,0,0,0.12);
+  --shadow-metal: 0 2px 8px rgba(0,0,0,0.10),inset 0 1px 0 rgba(255,255,255,0.6);
+  --radius: 16px;
+  --radius-sm: 8px;
+  --transition: all 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Noto Sans TC','SF Pro Text',-apple-system,sans-serif;
+  background:var(--white);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+.serif{font-family:'Cormorant Garamond','Times New Roman',serif;}
+
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── LANDING ── */
+#screen-landing{align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--white);}
+
+.landing-orb{position:absolute;border-radius:50%;pointer-events:none;}
+.orb-1{width:520px;height:520px;top:-180px;right:-160px;background:radial-gradient(circle at 35% 35%,#F8F8FA 0%,#DDDEE3 40%,#B8BAC0 70%,#D4D5DA 100%);opacity:.42;}
+.orb-2{width:320px;height:320px;bottom:-100px;left:-80px;background:radial-gradient(circle at 60% 40%,#F4F4F6 0%,#D0D1D6 50%,#A8AAAF 100%);opacity:.28;}
+.orb-ring{position:absolute;width:700px;height:700px;top:-200px;right:-250px;border-radius:50%;border:1px solid rgba(168,170,175,0.22);pointer-events:none;}
+.orb-ring-2{position:absolute;width:480px;height:480px;bottom:-160px;left:-160px;border-radius:50%;border:1px solid rgba(168,170,175,0.14);pointer-events:none;}
+.metal-strip{position:absolute;top:0;left:0;right:0;height:3px;background:var(--metal-bar);}
+
+.landing-content{position:relative;z-index:1;text-align:center;max-width:580px;padding:60px 40px;animation:fadeUp .75s ease both;}
+.landing-eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--metal-4);margin-bottom:28px;font-weight:500;}
+.landing-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,5.5vw,3.6rem);font-weight:300;line-height:1.15;color:var(--text);margin-bottom:14px;letter-spacing:-.02em;}
+.landing-title em{font-style:italic;background:var(--metal-shine);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.landing-subtitle{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:300;font-style:italic;color:var(--text-secondary);margin-bottom:16px;}
+.landing-desc{font-size:.88rem;color:var(--text-muted);margin-bottom:44px;line-height:1.8;max-width:400px;margin-left:auto;margin-right:auto;font-weight:300;}
+.privacy-note{font-size:.75rem;color:var(--text-muted);margin-top:20px;line-height:1.7;max-width:380px;margin-left:auto;margin-right:auto;padding:11px 16px;background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--border);}
+
+/* ── IDENTITY ── */
+#screen-identity{align-items:center;justify-content:center;background:var(--white);}
+.identity-content{text-align:center;max-width:500px;padding:60px 40px;animation:fadeUp .5s ease both;}
+.identity-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;margin-bottom:10px;color:var(--text);}
+.identity-sub{font-size:.9rem;color:var(--text-muted);margin-bottom:44px;font-weight:300;}
+.identity-cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;}
+.identity-card{width:176px;padding:32px 18px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);box-shadow:var(--shadow-soft);text-align:center;position:relative;overflow:hidden;}
+.identity-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--metal-bar);opacity:0;transition:var(--transition);}
+.identity-card:hover{border-color:var(--metal-3);transform:translateY(-4px);box-shadow:var(--shadow-medium);}
+.identity-card:hover::before{opacity:1;}
+.card-svg{width:48px;height:48px;margin:0 auto 14px;display:block;}
+.card-label{font-size:1rem;font-weight:400;color:var(--text);}
+
+/* ── QUIZ ── */
+#screen-quiz{background:var(--white);flex-direction:column;}
+.quiz-header{padding:20px 40px 0;display:flex;align-items:center;justify-content:space-between;max-width:800px;margin:0 auto;width:100%;}
+.quiz-back-btn{font-family:inherit;font-size:.82rem;color:var(--text-secondary);background:none;border:1px solid var(--border);border-radius:20px;padding:6px 16px;cursor:pointer;transition:var(--transition);letter-spacing:.03em;font-weight:400;}
+.quiz-back-btn:hover{border-color:var(--metal-3);color:var(--text);}
+.quiz-page-label{font-size:.78rem;color:var(--text-muted);letter-spacing:.1em;font-weight:400;}
+.quiz-body{flex:1;max-width:800px;margin:0 auto;width:100%;padding:28px 40px;overflow-y:auto;}
+.question-block{margin-bottom:40px;animation:fadeUp .35s ease both;}
+.question-number{font-size:.7rem;color:var(--metal-3);letter-spacing:.18em;text-transform:uppercase;margin-bottom:7px;font-weight:500;}
+.question-text{font-size:1.05rem;font-weight:400;line-height:1.7;color:var(--text);margin-bottom:20px;}
+.likert-container{display:flex;flex-direction:column;gap:9px;}
+.likert-labels{display:flex;justify-content:space-between;font-size:.74rem;color:var(--text-muted);letter-spacing:.04em;font-weight:300;}
+.likert-buttons{display:flex;align-items:center;justify-content:center;gap:7px;}
+.likert-btn{border-radius:50%;border:1.5px solid var(--border);background:var(--white);cursor:pointer;transition:var(--transition);flex-shrink:0;position:relative;}
+.likert-btn[data-pos="1"],.likert-btn[data-pos="7"]{width:38px;height:38px;}
+.likert-btn[data-pos="2"],.likert-btn[data-pos="6"]{width:31px;height:31px;}
+.likert-btn[data-pos="3"],.likert-btn[data-pos="5"]{width:25px;height:25px;}
+.likert-btn[data-pos="4"]{width:19px;height:19px;}
+.likert-btn:hover{border-color:var(--metal-3);background:var(--metal-1);}
+.likert-btn.selected{background:var(--metal-soft);border-color:var(--metal-3);box-shadow:var(--shadow-metal);}
+.likert-btn.selected::after{content:'';position:absolute;inset:3px;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 100%);}
+.question-divider{height:1px;background:var(--border-light);margin-top:32px;}
+
+.quiz-footer{padding:16px 40px 28px;max-width:800px;margin:0 auto;width:100%;}
+.progress-label{font-size:.73rem;color:var(--text-muted);margin-bottom:7px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;}
+.progress-bar-outer{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:18px;}
+.progress-bar-inner{height:100%;background:var(--metal-bar);border-radius:2px;transition:width .4s cubic-bezier(0.4,0,0.2,1);}
+.quiz-next-btn{width:100%;padding:15px;background:var(--text);color:var(--white);border:none;border-radius:var(--radius);font-family:inherit;font-size:.95rem;font-weight:400;letter-spacing:.07em;cursor:pointer;transition:var(--transition);}
+.quiz-next-btn:hover:not(:disabled){background:var(--metal-dark);transform:translateY(-1px);box-shadow:var(--shadow-medium);}
+.quiz-next-btn:disabled{background:var(--surface);color:var(--text-muted);cursor:not-allowed;}
+
+/* ── RESULT ── */
+#screen-result{background:var(--white);flex-direction:column;}
+.result-content{max-width:720px;margin:0 auto;padding:56px 40px 80px;width:100%;animation:fadeUp .6s ease both;}
+.result-eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--metal-4);margin-bottom:18px;font-weight:500;}
+.result-intro{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--text-secondary);margin-bottom:6px;font-style:italic;}
+.result-type-name{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,3.2rem);font-weight:300;color:var(--text);margin-bottom:32px;line-height:1.15;letter-spacing:-.01em;}
+.result-icon-wrap{width:120px;height:120px;margin:0 auto 28px;border-radius:50%;background:var(--metal-soft);box-shadow:var(--shadow-metal),0 0 0 1px rgba(255,255,255,.8) inset;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.result-icon-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;border-radius:60px 60px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,transparent 100%);pointer-events:none;}
+.result-icon-wrap svg{width:62px;height:62px;position:relative;z-index:1;}
+.match-badge{display:inline-block;padding:7px 18px;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:.84rem;color:var(--text-secondary);margin-bottom:34px;font-weight:400;}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px 28px;margin-bottom:16px;position:relative;overflow:hidden;}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--metal-bar);opacity:.7;}
+.result-card-title{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--metal-4);margin-bottom:14px;font-weight:500;}
+.result-desc{font-size:.95rem;line-height:1.8;color:var(--text-secondary);font-weight:300;}
+.dimension-row{margin-bottom:20px;}
+.dimension-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+.dimension-name{font-size:.88rem;color:var(--text);font-weight:400;}
+.dimension-pct{font-size:.82rem;color:var(--metal-4);font-weight:500;}
+.dim-bar-outer{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.dim-bar-inner{height:100%;border-radius:3px;background:var(--metal-bar);transition:width 1s cubic-bezier(0.4,0,0.2,1) .3s;}
+.dim-ends{display:flex;justify-content:space-between;margin-top:5px;font-size:.68rem;color:var(--text-muted);font-weight:300;}
+.result-suggestion{font-size:.93rem;line-height:1.85;color:var(--text-secondary);font-weight:300;}
+.restart-btn{width:100%;padding:15px;background:var(--text);color:var(--white);border:none;border-radius:var(--radius);font-family:inherit;font-size:.95rem;font-weight:400;cursor:pointer;transition:var(--transition);letter-spacing:.05em;margin-bottom:10px;}
+.restart-btn:hover{background:var(--metal-dark);transform:translateY(-1px);box-shadow:var(--shadow-medium);}
+.all-types-btn{width:100%;padding:15px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:.95rem;font-weight:400;color:var(--text);cursor:pointer;transition:var(--transition);}
+.all-types-btn:hover{border-color:var(--metal-3);background:var(--surface);}
+
+/* ── ALL TYPES ── */
+#screen-alltypes{background:var(--white);flex-direction:column;}
+.alltypes-content{max-width:800px;margin:0 auto;padding:56px 40px 80px;width:100%;}
+.alltypes-header{display:flex;align-items:center;gap:20px;margin-bottom:36px;}
+.alltypes-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;color:var(--text);}
+.types-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;}
+.type-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px 14px;text-align:center;cursor:pointer;transition:var(--transition);box-shadow:var(--shadow-soft);position:relative;overflow:hidden;}
+.type-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--metal-bar);opacity:0;transition:var(--transition);}
+.type-card:hover{border-color:var(--metal-3);transform:translateY(-3px);box-shadow:var(--shadow-medium);}
+.type-card:hover::before{opacity:1;}
+.type-card-svg{width:40px;height:40px;margin:0 auto 10px;display:block;}
+.type-card-name{font-size:.85rem;color:var(--text);font-weight:400;line-height:1.4;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--white);border-radius:var(--radius);max-width:520px;width:100%;padding:36px;box-shadow:var(--shadow-strong);max-height:82vh;overflow-y:auto;animation:fadeUp .28s ease both;position:relative;}
+.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--metal-bar);border-radius:var(--radius) var(--radius) 0 0;}
+.modal-svg-wrap{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:var(--metal-soft);box-shadow:var(--shadow-metal);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.modal-svg-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,transparent 100%);}
+.modal-svg-wrap svg{width:36px;height:36px;position:relative;z-index:1;}
+.modal-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--text);margin-bottom:4px;text-align:center;}
+.modal-dims{font-size:.72rem;color:var(--metal-4);letter-spacing:.08em;margin-bottom:16px;text-align:center;font-weight:500;}
+.modal-desc{font-size:.92rem;line-height:1.82;color:var(--text-secondary);margin-bottom:20px;font-weight:300;}
+.modal-close{background:var(--text);color:var(--white);border:none;border-radius:var(--radius-sm);padding:9px 22px;font-family:inherit;font-size:.88rem;cursor:pointer;transition:var(--transition);font-weight:400;}
+.modal-close:hover{background:var(--metal-dark);}
+
+.btn-primary{display:inline-block;padding:15px 48px;background:var(--text);color:var(--white);border:none;border-radius:var(--radius);font-family:inherit;font-size:.95rem;letter-spacing:.08em;cursor:pointer;transition:var(--transition);font-weight:400;}
+.btn-primary:hover{background:var(--metal-dark);transform:translateY(-2px);box-shadow:var(--shadow-medium);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:600px){
+  .landing-content,.identity-content,.quiz-body,.quiz-footer,.result-content,.alltypes-content{padding-left:20px;padding-right:20px;}
+  .quiz-header{padding:14px 20px 0;}
+  .identity-cards{flex-direction:column;align-items:center;}
+  .identity-card{width:100%;max-width:260px;}
+  .result-card{padding:18px 16px;}
+  .modal-box{padding:24px 18px;}
+  .likert-btn[data-pos="1"],.likert-btn[data-pos="7"]{width:33px;height:33px;}
+  .likert-btn[data-pos="2"],.likert-btn[data-pos="6"]{width:27px;height:27px;}
+  .likert-btn[data-pos="3"],.likert-btn[data-pos="5"]{width:22px;height:22px;}
+  .likert-btn[data-pos="4"]{width:16px;height:16px;}
+  .orb-1{width:280px;height:280px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="metal-strip"></div>
+  <div class="landing-orb orb-1"></div>
+  <div class="landing-orb orb-2"></div>
+  <div class="orb-ring"></div>
+  <div class="orb-ring-2"></div>
+  <div class="landing-content">
+    <p class="landing-eyebrow">Family Interaction Pattern Assessment</p>
+    <h1 class="landing-title">家庭互動模式<em>測驗</em></h1>
+    <p class="landing-subtitle">Find out what your parenting style is</p>
+    <p class="landing-desc">本測驗並非心理診斷，而是幫助你觀察家庭互動模式的探索工具。透過一系列問題，了解你所感受到的家庭氛圍與互動傾向。</p>
+    <button class="btn-primary" onclick="goTo('identity')">開始測驗</button>
+    <p class="privacy-note">本測驗會匿名記錄作答結果，用於統計與研究分析，不會收集你的姓名、電話或 email。</p>
+  </div>
+</div>
+
+<!-- IDENTITY -->
+<div id="screen-identity" class="screen">
+  <div class="identity-content">
+    <h2 class="identity-title">請選擇你的身分</h2>
+    <p class="identity-sub">這將決定題目的呈現方式</p>
+    <div class="identity-cards">
+      <div class="identity-card" onclick="startQuiz('child')">
+        <svg class="card-svg" viewBox="0 0 48 48" fill="none">
+          <defs><linearGradient id="id_c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6F6F8"/><stop offset="45%" stop-color="#C8CAD0"/><stop offset="100%" stop-color="#9A9CA4"/></linearGradient></defs>
+          <circle cx="24" cy="15" r="8" fill="url(#id_c)" stroke="#B4B6BC" stroke-width=".6"/>
+          <circle cx="24" cy="15" r="4.5" fill="rgba(255,255,255,.35)"/>
+          <path d="M11 40c0-7.18 5.82-13 13-13s13 5.82 13 13" fill="url(#id_c)" stroke="#B4B6BC" stroke-width=".6"/>
+        </svg>
+        <div class="card-label">我是孩子</div>
+      </div>
+      <div class="identity-card" onclick="startQuiz('parent')">
+        <svg class="card-svg" viewBox="0 0 48 48" fill="none">
+          <defs><linearGradient id="id_p" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6F6F8"/><stop offset="45%" stop-color="#C8CAD0"/><stop offset="100%" stop-color="#9A9CA4"/></linearGradient></defs>
+          <circle cx="17" cy="13" r="7" fill="url(#id_p)" stroke="#B4B6BC" stroke-width=".6"/>
+          <path d="M5 38c0-6.63 5.37-12 12-12s12 5.37 12 12" fill="url(#id_p)" stroke="#B4B6BC" stroke-width=".6"/>
+          <circle cx="35" cy="19" r="5.5" fill="#DDDEE3" stroke="#B4B6BC" stroke-width=".6"/>
+          <path d="M26 38c0-5 4-9 9-9s9 4 9 9" fill="#DDDEE3" stroke="#B4B6BC" stroke-width=".6"/>
+        </svg>
+        <div class="card-label">我是家長</div>
+      </div>
+    </div>
+    <button class="quiz-back-btn" onclick="goTo('landing')" style="margin-top:28px">← 返回</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <button class="quiz-back-btn" id="quiz-prev-btn" onclick="prevPage()">← 上一頁</button>
+    <span class="quiz-page-label" id="quiz-page-label"></span>
+    <div style="width:60px"></div>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+  <div class="quiz-footer">
+    <div class="progress-label" id="progress-label">進度 0%</div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progress-bar" style="width:0%"></div></div>
+    <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextPage()" disabled>繼續 →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-content" id="result-content"></div>
+</div>
+
+<!-- ALL TYPES -->
+<div id="screen-alltypes" class="screen">
+  <div class="alltypes-content">
+    <div class="alltypes-header">
+      <button class="quiz-back-btn" onclick="goBack()">← 返回</button>
+      <h2 class="alltypes-title">全部互動模式類型</h2>
+    </div>
+    <div class="types-grid" id="types-grid"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="type-modal" onclick="closeModal(event)">
+  <div class="modal-box"><div id="modal-content"></div><button class="modal-close" onclick="closeModalDirect()">關閉</button></div>
+</div>
+
+<script>
+// ── SVG ICON PATHS (metallic, same style) ──
+// Each returns only the inner SVG paths (no <svg> wrapper, no <defs>)
+const ICON_PATHS = {
+  gardener:`<circle cx="30" cy="42" r="8" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M30 34 Q30 20 20 12" stroke="url(#MG)" stroke-width="2.5" stroke-linecap="round" fill="none"/><ellipse cx="18" cy="10" rx="7" ry="5" transform="rotate(-20 18 10)" fill="url(#MG)" stroke="#B8BAC0" stroke-width=".5"/><path d="M30 28 Q30 18 40 12" stroke="url(#MG)" stroke-width="2" stroke-linecap="round" fill="none"/><ellipse cx="42" cy="10" rx="6" ry="4" transform="rotate(15 42 10)" fill="url(#MG)" stroke="#B8BAC0" stroke-width=".5"/><path d="M30 32 Q24 26 16 24" stroke="url(#MG)" stroke-width="1.5" stroke-linecap="round" fill="none"/><ellipse cx="14" cy="23" rx="5" ry="3.5" transform="rotate(-30 14 23)" fill="url(#MG)" stroke="#B8BAC0" stroke-width=".5"/>`,
+  coach:`<rect x="14" y="18" width="32" height="22" rx="3" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M14 24h32" stroke="#D0D1D6" stroke-width=".8"/><path d="M25 30 l3 3 6-6" stroke="#A0A2A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="16" cy="13" r="5" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M24 46 l-3-6h18l-3 6" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/>`,
+  strictmaster:`<rect x="14" y="9" width="32" height="42" rx="3" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M20 19h20M20 26h16M20 33h12M20 40h8" stroke="#A8AAAF" stroke-width="1.5" stroke-linecap="round"/><rect x="14" y="9" width="32" height="8" rx="3" fill="rgba(255,255,255,.25)"/><path d="M26 13h8" stroke="#C0C1C6" stroke-width="1.5" stroke-linecap="round"/>`,
+  officer:`<path d="M30 8L44 18V34C44 40 37 48 30 50C23 48 16 40 16 34V18Z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M30 8L44 18V26C44 26 37 28 30 30C23 28 16 26 16 26V18Z" fill="rgba(255,255,255,.25)"/><path d="M25 30l3 3 8-8" stroke="#9A9CA4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+  scout:`<circle cx="30" cy="30" r="18" fill="none" stroke="url(#MG)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="30" cy="30" r="4" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M30 12V16M30 44V48M12 30H16M44 30H48" stroke="url(#MG)" stroke-width="1.5" stroke-linecap="round"/><path d="M30 30L42 18" stroke="url(#MG)" stroke-width="1.5" stroke-linecap="round"/><circle cx="43" cy="17" r="3" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/>`,
+  dreamer:`<circle cx="30" cy="26" r="14" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><circle cx="30" cy="26" r="14" fill="rgba(255,255,255,.2)"/><circle cx="22" cy="14" r="6" fill="url(#MG)" stroke="#B8BAC0" stroke-width=".5" opacity=".7"/><circle cx="40" cy="18" r="4" fill="url(#MG)" stroke="#B8BAC0" stroke-width=".5" opacity=".5"/><path d="M22 46 Q30 50 38 46" stroke="url(#MG)" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+  mentor:`<circle cx="30" cy="15" r="8" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M18 46C18 36 42 36 42 46" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M18 27 Q30 21 42 27" stroke="url(#MG)" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="30" cy="15" r="4" fill="rgba(255,255,255,.3)"/><circle cx="30" cy="35" r="2" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/>`,
+  guardian:`<path d="M30 6L48 14V30C48 40 39 50 30 52C21 50 12 40 12 30V14Z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M30 6L48 14V20C48 20 39 22 30 24C21 22 12 20 12 20V14Z" fill="rgba(255,255,255,.2)"/><path d="M24 30l4 4 10-10" stroke="#9A9CA4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+  nanny:`<path d="M15 30Q15 14 30 14Q45 14 45 30Q45 44 30 48Q15 44 15 30Z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M15 30Q15 14 30 14Q45 14 45 30" fill="rgba(255,255,255,.2)"/><path d="M22 32 Q27 38 38 32" stroke="#A0A2A8" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="24" cy="26" r="2" fill="#A8AAAF"/><circle cx="36" cy="26" r="2" fill="#A8AAAF"/>`,
+  grandparent:`<rect x="12" y="20" width="36" height="26" rx="4" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M20 20V16a10 10 0 0120 0V20" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><rect x="12" y="20" width="36" height="8" rx="4" fill="rgba(255,255,255,.2)"/><circle cx="30" cy="34" r="4" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M26 40h8" stroke="#A8AAAF" stroke-width="1.5" stroke-linecap="round"/>`,
+  executive:`<rect x="10" y="22" width="40" height="22" rx="3" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M18 22V18a4 4 0 018 0V22M34 22V18a4 4 0 018 0V22" stroke="url(#MG)" stroke-width="1.5" fill="none"/><rect x="10" y="22" width="40" height="7" rx="3" fill="rgba(255,255,255,.2)"/><path d="M18 35h24M18 40h16" stroke="#A8AAAF" stroke-width="1.5" stroke-linecap="round"/>`,
+  consultant:`<path d="M14 14Q14 8 30 8Q46 8 46 14V34Q46 42 30 42Q22 42 18 38L10 44L12 34Q14 30 14 26Z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M14 14Q14 8 30 8Q46 8 46 14V22Q46 22 30 22Q22 22 18 20L10 26L12 22Q14 18 14 16Z" fill="rgba(255,255,255,.18)"/><path d="M22 24h16M22 30h10" stroke="#A8AAAF" stroke-width="1.5" stroke-linecap="round"/>`,
+  freelancer:`<path d="M18 44Q10 30 14 18Q18 8 30 8Q42 8 46 18Q50 30 42 44" fill="none" stroke="url(#MG)" stroke-width="2"/><circle cx="30" cy="28" r="10" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><circle cx="30" cy="28" r="10" fill="rgba(255,255,255,.2)"/><path d="M26 28l3 3 7-7" stroke="#9A9CA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+  dorm:`<rect x="8" y="16" width="44" height="30" rx="3" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M8 22h44" stroke="#D0D1D6" stroke-width=".8"/><path d="M28 8h4v8h-4z" fill="url(#MG)" stroke="#B8BAC0" stroke-width=".5"/><rect x="8" y="16" width="44" height="8" rx="3" fill="rgba(255,255,255,.2)"/><rect x="16" y="30" width="8" height="8" rx="1.5" fill="#D0D1D6" stroke="#B8BAC0" stroke-width=".5"/><rect x="36" y="30" width="8" height="8" rx="1.5" fill="#D0D1D6" stroke="#B8BAC0" stroke-width=".5"/>`,
+  lighthouse:`<rect x="24" y="8" width="12" height="30" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M20 38h20l4 12H16Z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M22 8h16l-2 4H24Z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M30 12L14 20M30 12L46 20" stroke="url(#MG)" stroke-width="1.5" stroke-linecap="round"/><rect x="24" y="8" width="12" height="10" fill="rgba(255,255,255,.25)"/><circle cx="30" cy="20" r="3" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/>`,
+  investor:`<path d="M14 44V28h8v16zM26 44V20h8v24zM38 44V12h8v32z" fill="url(#MG)" stroke="#B0B2B8" stroke-width=".5"/><path d="M10 44h40" stroke="#B0B2B8" stroke-width="1"/><path d="M14 28L22 20 30 24 46 12" stroke="#A8AAAF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="14" cy="28" r="2.5" fill="url(#MG)"/><circle cx="30" cy="24" r="2.5" fill="url(#MG)"/><circle cx="46" cy="12" r="2.5" fill="url(#MG)"/>`,
+};
+
+function buildSVG(id, size) {
+  const s = size || 60;
+  return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="MG_${id}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FEFEFE"/>
+        <stop offset="28%" stop-color="#D8D9DE"/>
+        <stop offset="58%" stop-color="#A8AAAF"/>
+        <stop offset="100%" stop-color="#D0D1D6"/>
+      </linearGradient>
+    </defs>
+    ${(ICON_PATHS[id]||'').replace(/url\(#MG\)/g,`url(#MG_${id})`)}
+  </svg>`;
+}
+
+// ── DATA ──
+const TYPES = [
+  {id:'gardener',    name:'園丁型',       dims:{warmth:85,control:20,communication:80,pressure:20},
+   desc:'園丁型父母重視孩子的身心健康與自然發展，傾向提供穩定而溫和的情感支持，並給予孩子高度的自主空間。如同照料植物般定期「澆水、照看」，但不過度修剪或強行塑形。家庭通常只有基本必要的規範，溝通方式偏向開放而低介入，相較於成就或結果，更在意孩子是否快樂、健康地成長。',
+   suggestion:'在此環境中成長的孩子通常安全感強、自我接納度高，具備探索與自我發展的自由。如果你希望進一步培養自我約束與目標導向的能力，可以嘗試為自己設立小而具體的挑戰，逐步建立節奏感。',
+   tags:'高情感回應・低管教・開放溝通・低期望'},
+  {id:'coach',       name:'教練型',       dims:{warmth:80,control:78,communication:78,pressure:75},
+   desc:'教練型父母在情感上高度投入，並對孩子的成長與表現抱有明確而積極的期待。重視紀律與訓練，會為孩子設立清楚的規則與目標，但這種嚴格建立在持續關心與雙向溝通之上。父母願意與孩子討論進度、困難與狀態，目標是幫助孩子達到能力所及的最好表現。',
+   suggestion:'在此環境中成長的孩子通常自律性高、目標感明確，具備面對挑戰的心理韌性。你可以留意：在高標準之間，有沒有給自己足夠的喘息空間？學習在成就與自我照顧之間找到平衡，是長期保持動力的關鍵。',
+   tags:'高情感回應・高管教・開放溝通・高期望'},
+  {id:'strictmaster',name:'嚴格名師型',   dims:{warmth:25,control:85,communication:22,pressure:85},
+   desc:'嚴格名師型父母高度重視成績、表現與成果，相信嚴格要求是促進成功的必要手段。在管教上紀律分明、標準清楚，但情感表達相對保守，親子溝通多為單向指令或評價，重點放在是否達成目標。',
+   suggestion:'在此環境中成長的孩子往往表現穩定、努力向上。如果你時常感到自我評價很依賴外在成就，可以嘗試記錄「過程中的感受」，練習在結果之外也肯定自己的投入與嘗試。',
+   tags:'低情感回應・高管教・封閉溝通・高期望'},
+  {id:'officer',     name:'教官型',       dims:{warmth:25,control:85,communication:22,pressure:25},
+   desc:'教官型家庭強調秩序、服從與行為規範本身的正確性。父母並不特別關注孩子的情緒狀態或長遠成就，只要孩子遵守規則、不違規即可。家中規矩清楚、懲處明確，溝通多為指令式，核心目標是避免混亂與失控。',
+   suggestion:'在此環境中成長的孩子通常行為守規矩、風險意識高。你可以嘗試問自己：哪些規則是你認同的、哪些只是習慣遵守？培養自己的內在判斷力，有助於在不同情境中做出更符合自己的選擇。',
+   tags:'低情感回應・高管教・封閉溝通・低期望'},
+  {id:'scout',       name:'星探型',       dims:{warmth:78,control:22,communication:78,pressure:78},
+   desc:'星探型父母相信孩子具備獨特的天賦與發展潛力，傾向用鼓勵和肯定來支持孩子探索自己的道路。對孩子抱有較高的成就期待，卻不以高壓管教達成，而是給予較大的自由空間。溝通方式開放，願意傾聽孩子分享夢想與想法。',
+   suggestion:'在此環境中成長的孩子通常有強烈的自我期許與探索動力。你可以觀察：父母對你的期待和你對自己的期待是否一致？找到真正屬於自己的目標，是把外在期望轉化為內在動力的第一步。',
+   tags:'高情感回應・低管教・開放溝通・高期望'},
+  {id:'dreamer',     name:'夢想家型',     dims:{warmth:82,control:20,communication:80,pressure:60},
+   desc:'夢想家型父母在情感上高度支持孩子，鼓勵追尋興趣與夢想，相信只要保持熱情與自信，孩子終將走出屬於自己的道路。然而在實際教養行為上，較少施加紀律或結構性引導，對執行與現實限制介入不多。',
+   suggestion:'在此環境中成長的孩子往往富有想像力與自我期待。如果你在實踐目標時感到迷惘，可以嘗試將大夢想拆分成小步驟，為自己建立一些外部結構與節奏，讓熱情更有落地的方式。',
+   tags:'高情感回應・低管教・開放溝通・中等期望'},
+  {id:'mentor',      name:'導師型',       dims:{warmth:80,control:78,communication:28,pressure:75},
+   desc:'導師型父母結合高度關愛與嚴格標準，重視價值觀、人生方向與長期發展。透過大量「說道理」與人生建議引導孩子成長，但這種溝通多為單向教導，較少鼓勵孩子提出不同觀點或質疑。',
+   suggestion:'在此環境中成長的孩子通常責任感強、方向感明確。你可以練習：在聆聽他人建議的同時，也允許自己有「不一定同意但仍思考」的空間。慢慢找到屬於自己的聲音，不一定是反抗，而是一種成長。',
+   tags:'高情感回應・高管教・封閉溝通・高期望'},
+  {id:'guardian',    name:'含蓄守護者型', dims:{warmth:78,control:78,communication:28,pressure:25},
+   desc:'守護者型父母對孩子抱持深切關心，但不擅長以言語表達情感。透過嚴格的規範與生活管理來確保孩子的安全與品行，重視「不要出事」「走在正軌上」，對升學或成功的期待相對保守。',
+   suggestion:'在此環境中成長的孩子通常感受到被保護與照顧，但有時難以清楚理解父母行為背後的情感動機。如果有想對父母說卻說不出口的感受，可以先試著用寫的，讓自己先整理清楚。',
+   tags:'高情感回應・高管教・封閉溝通・低期望'},
+  {id:'nanny',       name:'保母型',       dims:{warmth:85,control:18,communication:28,pressure:25},
+   desc:'保母型父母對孩子高度包容與照顧，傾向滿足孩子的需求與情緒，避免衝突或挫折。很少對孩子說「不」，溝通多停留在照顧與安撫層面，家庭中缺乏明確規範與引導。',
+   suggestion:'在此環境中成長的孩子通常自信且被愛包圍。進入需要他律的環境時，可以給自己一些時間適應。試著觀察哪些規則是合理的——不是因為被要求，而是因為它對你有意義。',
+   tags:'高情感回應・低管教・封閉溝通・低期望'},
+  {id:'grandparent', name:'祖父母型',     dims:{warmth:85,control:75,communication:80,pressure:25},
+   desc:'祖父母型家庭兼具慈愛與威嚴，父母在情感上貼近孩子，也願意與孩子交流想法與感受，但對成績與社會成就的期待較為淡化。更重視品德、健康與生活穩定。',
+   suggestion:'在此環境中成長的孩子通常心理安全感高、行為穩定。你可能需要依靠自身動機來追求更高層次的目標——這其實是一種珍貴的能力，因為你的動力更容易來自真正想要的事，而非外在壓力。',
+   tags:'高情感回應・高管教・開放溝通・低期望'},
+  {id:'executive',   name:'績效主管型',   dims:{warmth:25,control:82,communication:75,pressure:85},
+   desc:'績效主管型父母以成果與表現為核心評價標準，對孩子寄予高度期待，並透過清楚的指示與回饋推動進度。在溝通上不完全封閉，但情感交流有限，親子互動多圍繞目標、效率與改進空間。',
+   suggestion:'在此家庭中成長的孩子往往能力突出、適應競爭環境。你可以觀察：當你達成目標時，你感到的是喜悅，還是解脫？如果多半是解脫，也許值得思考如何為自己增加一些真正喜歡的事。',
+   tags:'低情感回應・高管教・開放溝通・高期望'},
+  {id:'consultant',  name:'空談顧問型',   dims:{warmth:25,control:22,communication:78,pressure:78},
+   desc:'空談顧問型父母對孩子抱有高期望，並樂於與孩子討論未來、理想與目標，但在實際行為上缺乏相應的管教與支持。父母常「說得多、做得少」，孩子能感受到期望壓力，卻缺乏實際引導。',
+   suggestion:'如果你在成長過程中常感到「被期待但沒有被支持」，這種感受是真實的。你可以嘗試為自己建立實際的支持系統，例如找一個可以幫助你實際推進計畫的朋友或導師。',
+   tags:'低情感回應・低管教・開放溝通・高期望'},
+  {id:'freelancer',  name:'自由接案者型', dims:{warmth:25,control:18,communication:72,pressure:18},
+   desc:'自由接案者型父母對孩子干預極少，給予高度自主與自由。溝通多為輕鬆閒聊，較少涉及情緒支持或人生引導。父母對孩子未來並無明確期待，只希望孩子順利生活。',
+   suggestion:'在此環境中成長的孩子獨立性高。如果你有時感到情感距離或缺乏方向感，你可以主動去尋找一些你感興趣的社群或關係，讓你在獨立之外，也有可以真正連結的人。',
+   tags:'低情感回應・低管教・開放溝通・低期望'},
+  {id:'dorm',        name:'宿舍管理型',   dims:{warmth:18,control:18,communication:18,pressure:18},
+   desc:'宿舍管理型家庭對孩子的生活干涉極少，既缺乏關愛，也缺乏規範與溝通。父母採取放任態度，親子互動稀少，對孩子未來沒有清楚想像。孩子可能早熟獨立，但也容易感到被忽視，影響長期情感與人際安全感。',
+   suggestion:'如果你在成長過程中常感到孤獨或需要自己照顧自己，那種感受是真實且值得被認可的。試著找到至少一個你可以信任的人，讓自己有一個安全的地方。',
+   tags:'低情感回應・低管教・封閉溝通・低期望'},
+  {id:'lighthouse',  name:'燈塔型',       dims:{warmth:22,control:85,communication:72,pressure:22},
+   desc:'燈塔型父母在紀律上極為嚴苛，但對孩子未來並無積極期待，核心目標是避免孩子「偏離正軌」。雖然願意與孩子進行一定程度的對話，但多出於監督與確認狀態的需要，而非情感交流。',
+   suggestion:'如果你常感到被管但不被理解，這是真實的感受。你可以嘗試尋找一些可以讓你自由表達的空間，例如寫作、藝術或信任的朋友。允許自己有情緒，是認識自己的開始。',
+   tags:'低情感回應・高管教・開放溝通・低期望'},
+  {id:'investor',    name:'掛名投資人型', dims:{warmth:28,control:28,communication:35,pressure:75},
+   desc:'掛名投資人型父母對孩子的未來抱有一定期待，可能透過金錢或資源表達參與，但日常互動中較少提供穩定的情感回應。教養特徵是「低日常介入、高結果期待」：不一定密切陪伴成長過程，卻可能在關鍵成果出現時進行評價或要求。',
+   suggestion:'在此環境中成長的孩子可能較早發展出獨立處理事情的能力。如果你時常感到期待與支持之間的落差，可以嘗試為自己建立內在的評價系統，讓自我肯定不完全依賴外在的回應。',
+   tags:'低情感回應・低管教・低溝通・高期望'},
+];
+
+const QUESTIONS_CHILD=[
+  {text:'當我心情不美麗時，家人通常能察覺到我怪怪的。',dim:'warmth',dir:1},
+  {text:'在壓力大的時候，家庭偏向作為我的支柱，而不會造成額外的壓力。',dim:'warmth',dir:1},
+  {text:'當我感到難過時，我願意向家人展現脆弱，不必擔心被否定。',dim:'warmth',dir:1},
+  {text:'我和家人之間通常不會把情緒問題理解成抗壓性不夠或玻璃心。',dim:'warmth',dir:1},
+  {text:'當我突然變安靜、躲回房間時，家人通常會察覺到我可能需要一點空間。',dim:'warmth',dir:1},
+  {text:'我在家情緒不好時，很容易直接被解讀成「態度很差」。',dim:'warmth',dir:-1},
+  {text:'當我情緒低落時，家人通常會用讓我感到被支持的方式回應我。',dim:'warmth',dir:1},
+  {text:'即使我和家人發生衝突，事後通常仍能回到關心彼此的狀態。',dim:'warmth',dir:1},
+  {text:'當我遇到挫折時，家人通常會先關心我的感受，而不是立刻檢討我的問題。',dim:'warmth',dir:1},
+  {text:'在我狀態不好的時候，家人通常能分辨我是真的需要支持，而不是故意找麻煩。',dim:'warmth',dir:1},
+  {text:'家庭規則多半是基本底線，不是鉅細靡遺的要求。',dim:'control',dir:-1},
+  {text:'家庭成員之間對「界線」的理解，比對「控制」的需求更強。',dim:'control',dir:-1},
+  {text:'在我的家庭中，犯錯通常被視為學習的一部分，而不是處罰的緣由。',dim:'control',dir:-1},
+  {text:'我覺得家庭給我的自由多於限制。',dim:'control',dir:-1},
+  {text:'重要決定通常由家人設定框架，我只是在框架內選擇。',dim:'control',dir:1},
+  {text:'在我的家庭裡，自由通常需要先用良好表現來換取。',dim:'control',dir:1},
+  {text:'家中對作息、學業、外出或使用電子產品等生活細節通常有明確規定。',dim:'control',dir:1},
+  {text:'當我違反家庭規則時，通常會有明確的後果。',dim:'control',dir:1},
+  {text:'在我的家庭中，許多日常選擇需要先經過家人同意。',dim:'control',dir:1},
+  {text:'家人通常會固定追蹤我是否完成該做的事，而不是完全讓我自己安排。',dim:'control',dir:1},
+  {text:'在我的家庭中，不同意見通常可以被說出來。',dim:'communication',dir:1},
+  {text:'家人不一定同意我，但通常願意理解我的立場。',dim:'communication',dir:1},
+  {text:'家庭溝通中，提問通常不是審訊式的盤查，而是為了彼此理解。',dim:'communication',dir:1},
+  {text:'家人可以區分「解釋」和「找藉口」。',dim:'communication',dir:1},
+  {text:'在家裡解釋自己的想法時，我常覺得自己越講越像在被審問。',dim:'communication',dir:-1},
+  {text:'當我表達不同意見時，家人常把它理解成頂嘴或不尊重。',dim:'communication',dir:-1},
+  {text:'當家人和我意見衝突時，我仍然有機會把話說完。',dim:'communication',dir:1},
+  {text:'在家裡，我有時覺得不說話比說出真實想法更安全。',dim:'communication',dir:-1},
+  {text:'家人做出要求或決定時，通常願意說明背後的原因。',dim:'communication',dir:1},
+  {text:'當我提出疑問時，家人通常不會立刻把它視為反抗。',dim:'communication',dir:1},
+  {text:'家人對我的人生規劃通常保有彈性。',dim:'pressure',dir:-1},
+  {text:'當我的表現不如預期時，父母不會以「家庭為此付出的成本」作為施壓方式。',dim:'pressure',dir:-1},
+  {text:'家人對我的期待大致在我能承受的範圍內。',dim:'pressure',dir:-1},
+  {text:'即使我沒有達到外界眼中的成功，家人仍能尊重我的選擇。',dim:'pressure',dir:-1},
+  {text:'我可以選擇休息，而不必擔心家人認為我偷懶或不夠努力。',dim:'pressure',dir:-1},
+  {text:'家人能接受我有不擅長、不想追求或無法達成的事。',dim:'pressure',dir:-1},
+  {text:'我常感覺自己不能只是普通地生活。',dim:'pressure',dir:1},
+  {text:'家人容易把我的選擇和前途、競爭力或社會地位連在一起。',dim:'pressure',dir:1},
+  {text:'我若沒有達到某些標準，會覺得自己讓家人失望。',dim:'pressure',dir:1},
+  {text:'家庭中的期待有時讓我覺得自己像一個需要被優化的項目。',dim:'pressure',dir:1},
+];
+
+const QUESTIONS_PARENT=[
+  // 情感回應性：10 題
+  {text:'在家庭互動中，我的關心常常不會只是嘴上說說，也會體現在行動裡。',dims:[{dim:'warmth',dir:1}]},
+  {text:'我能理解「孩子需要建議」和「孩子只是需要被理解」之間的差別。',dims:[{dim:'warmth',dir:1},{dim:'communication',dir:1}]},
+  {text:'在家庭中，我比較難察覺到孩子的情緒。',dims:[{dim:'warmth',dir:-1}]},
+  {text:'如果孩子成績退步，但情緒狀態也明顯變差，我會優先處理他的狀態，而不只是要求他改善成績。',dims:[{dim:'warmth',dir:1},{dim:'pressure',dir:-1}]},
+  {text:'我會評估補習是否符合孩子目前的學習需求。',dims:[{dim:'warmth',dir:1},{dim:'pressure',dir:-1}]},
+  {text:'我會比較希望我的孩子穩定、健康地發展，不會一直要求他追求成就。',dims:[{dim:'warmth',dir:1},{dim:'pressure',dir:-1}]},
+  {text:'當我與孩子產生爭執時，我傾向透過討論來修正彼此的看法，直到找出雙方都能接受的作法。',dims:[{dim:'warmth',dir:1},{dim:'communication',dir:1}]},
+  {text:'孩子在家裡願意表達自己真實的想法。',dims:[{dim:'warmth',dir:1},{dim:'communication',dir:1}]},
+  {text:'當孩子犯錯時，我會透過溝通來引導其改正行為。',dims:[{dim:'warmth',dir:1},{dim:'communication',dir:1}]},
+  {text:'當孩子犯錯時，我會透過溝通來引導其改正行為。',dims:[{dim:'warmth',dir:1},{dim:'communication',dir:1}]},
+
+  // 規範／標準化程度：10 題
+  {text:'我可以讓孩子在家庭規範內用自己的方式完成事情。',dims:[{dim:'control',dir:1}]},
+  {text:'我們家通常有固定的生活規則，例如作息、用餐、使用電子產品或完成責任的時間。',dims:[{dim:'control',dir:1}]},
+  {text:'即使孩子的表現沒有特別突出，我仍會要求他維持基本的生活秩序與責任。',dims:[{dim:'control',dir:1}]},
+  {text:'我認為孩子可以自由發展，但仍需要清楚知道家庭中的界線與原則。',dims:[{dim:'control',dir:1}]},
+  {text:'在我們家，規則通常是穩定且可預期的，不會因為我當下心情不同而大幅改變。',dims:[{dim:'control',dir:1}]},
+  {text:'如果孩子不同意我的決定，我通常會希望他先服從，而不是繼續討論。',dims:[{dim:'control',dir:1},{dim:'communication',dir:-1}]},
+  {text:'有些事情我認為父母決定就好，不需要向孩子解釋太多。',dims:[{dim:'control',dir:1},{dim:'communication',dir:-1}]},
+  {text:'有時候為了節省時間，我會直接替孩子做決定，而不是完整討論。',dims:[{dim:'control',dir:1},{dim:'communication',dir:-1}]},
+  {text:'如果孩子的決定可能影響升學或未來發展，我會比平常更積極介入。',dims:[{dim:'control',dir:1},{dim:'pressure',dir:1}]},
+  {text:'當孩子犯錯時，我會透過溝通來引導其改正行為。',dims:[{dim:'control',dir:1},{dim:'communication',dir:1}]},
+
+  // 溝通開放性：10 題
+  {text:'當我與孩子產生爭執時，我傾向透過討論來修正彼此的看法，直到找出雙方都能接受的作法。',dims:[{dim:'communication',dir:1}]},
+  {text:'當孩子補習成果未達預期時，我會與孩子討論原因。',dims:[{dim:'communication',dir:1}]},
+  {text:'當孩子不同意我的看法時，我仍願意聽取孩子的意見。',dims:[{dim:'communication',dir:1}]},
+  {text:'當孩子犯錯時，我會透過溝通來引導其改正行為。',dims:[{dim:'communication',dir:1}]},
+  {text:'我能理解「孩子需要建議」和「孩子只是需要被理解」之間的差別。',dims:[{dim:'communication',dir:1},{dim:'warmth',dir:1}]},
+  {text:'孩子在家裡願意表達自己真實的想法。',dims:[{dim:'communication',dir:1}]},
+  {text:'我會視情況去調整我跟孩子討論事情的方式。',dims:[{dim:'communication',dir:1},{dim:'warmth',dir:1}]},
+  {text:'當孩子反駁我時，我有時會先覺得他是在頂嘴，而不是在表達想法。',dims:[{dim:'communication',dir:-1}]},
+  {text:'如果孩子不同意我的決定，我通常會希望他先服從，而不是繼續討論。',dims:[{dim:'communication',dir:-1},{dim:'control',dir:1}]},
+  {text:'有些事情我認為父母決定就好，不需要向孩子解釋太多。',dims:[{dim:'communication',dir:-1},{dim:'control',dir:1}]},
+
+  // 成就壓力：10 題
+  {text:'即便會減少準備考試的時間，我仍支持孩子投入心力發展課外興趣。',dims:[{dim:'pressure',dir:-1}]},
+  {text:'關於孩子未來的職業選擇，不論該職業的預期收入高低，我所願意提供的資源與支持程度是一致的。',dims:[{dim:'pressure',dir:-1}]},
+  {text:'我認為不論學業成績優劣，孩子都應保有休閒娛樂時間。',dims:[{dim:'pressure',dir:-1}]},
+  {text:'我不認為學業成績的好壞，應該成為孩子能否談戀愛的判斷標準。',dims:[{dim:'pressure',dir:-1}]},
+  {text:'我會評估補習是否符合孩子目前的學習需求。',dims:[{dim:'pressure',dir:-1},{dim:'warmth',dir:1}]},
+  {text:'我會比較希望我的孩子穩定、健康地發展，不會一直要求他追求成就。',dims:[{dim:'pressure',dir:-1},{dim:'warmth',dir:1}]},
+  {text:'我常提醒我的孩子外面的世界很競爭，他不能鬆懈。',dims:[{dim:'pressure',dir:1}]},
+  {text:'如果孩子的決定可能影響升學或未來發展，我會比平常更積極介入。',dims:[{dim:'pressure',dir:1},{dim:'control',dir:1}]},
+  {text:'我有時會用「我是為你好」來說明我對孩子的要求。',dims:[{dim:'pressure',dir:1},{dim:'communication',dir:-1}]},
+  {text:'如果孩子成績退步，但情緒狀態也明顯變差，我會優先處理他的狀態，而不只是要求他改善成績。',dims:[{dim:'pressure',dir:-1},{dim:'warmth',dir:1}]},
+];
+
+// ── STATE ──
+let state={identity:null,questions:[],answers:{},currentPage:0,pageSize:8,startTime:null};
+
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');window.scrollTo(0,0);}
+function goBack(){goTo('result');}
+
+function shuffleArray(arr){const a=arr.map((q,i)=>({...q,origIdx:i}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(identity){
+  state.identity=identity;
+  state.questions=shuffleArray(identity==='child'?QUESTIONS_CHILD:QUESTIONS_PARENT);
+  state.answers={};state.currentPage=0;state.startTime=new Date().toISOString();
+  goTo('quiz');renderPage();
+}
+
+function renderPage(){
+  const total=state.questions.length,ps=state.pageSize;
+  const start=state.currentPage*ps,end=Math.min(start+ps,total);
+  const pqs=state.questions.slice(start,end);
+  const totalPages=Math.ceil(total/ps);
+  document.getElementById('quiz-page-label').textContent=`第 ${state.currentPage+1} / ${totalPages} 頁`;
+  document.getElementById('quiz-prev-btn').style.visibility=state.currentPage===0?'hidden':'visible';
+  const body=document.getElementById('quiz-body');
+  body.innerHTML='';
+  pqs.forEach((q,i)=>{
+    const gIdx=start+i,answered=state.answers[gIdx];
+    const block=document.createElement('div');
+    block.className='question-block';block.style.animationDelay=(i*.04)+'s';
+    block.innerHTML=`<div class="question-number">Q ${gIdx+1}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="likert-container">
+        <div class="likert-labels"><span>不同意</span><span>同意</span></div>
+        <div class="likert-buttons" data-qidx="${gIdx}">
+          ${[1,2,3,4,5,6,7].map(v=>`<button class="likert-btn ${answered===v?'selected':''}" data-pos="${v}" data-val="${v}" onclick="selectAnswer(${gIdx},${v})"></button>`).join('')}
+        </div>
+      </div>${i<pqs.length-1?'<div class="question-divider"></div>':''}`;
+    body.appendChild(block);
+  });
+  updateProgress();updateNextBtn();
+}
+
+function selectAnswer(qIdx,val){
+  state.answers[qIdx]=val;
+  const row=document.querySelector(`.likert-buttons[data-qidx="${qIdx}"]`);
+  if(row)row.querySelectorAll('.likert-btn').forEach(btn=>btn.classList.toggle('selected',parseInt(btn.dataset.val)===val));
+  updateProgress(); // live update
+  updateNextBtn();
+}
+
+function updateProgress(){
+  const answered=Object.keys(state.answers).length,total=state.questions.length;
+  const pct=Math.round((answered/total)*100);
+  document.getElementById('progress-label').textContent=`進度 ${pct}%`;
+  document.getElementById('progress-bar').style.width=pct+'%';
+}
+
+function updateNextBtn(){
+  const start=state.currentPage*state.pageSize,end=Math.min(start+state.pageSize,state.questions.length);
+  let all=true;for(let i=start;i<end;i++)if(state.answers[i]===undefined){all=false;break;}
+  const btn=document.getElementById('quiz-next-btn');
+  btn.disabled=!all;
+  btn.textContent=end>=state.questions.length?'查看結果 →':'繼續 →';
+}
+
+function nextPage(){
+  const total=state.questions.length,start=state.currentPage*state.pageSize;
+  const end=Math.min(start+state.pageSize,total);
+  if(end>=total){showResult();}else{state.currentPage++;renderPage();window.scrollTo(0,0);}
+}
+
+function prevPage(){
+  if(state.currentPage>0){state.currentPage--;renderPage();window.scrollTo(0,0);}
+  else goTo('identity');
+}
+
+// ── SCORING ──
+function calcScores(){
+  const dims={warmth:[],control:[],communication:[],pressure:[]};
+  state.questions.forEach((q,i)=>{
+    const raw=state.answers[i];if(raw===undefined)return;
+    const scoringItems=q.dims || [{dim:q.dim,dir:q.dir}];
+    scoringItems.forEach(item=>{
+      const score=item.dir===1?((raw-1)/6)*100:((7-raw)/6)*100;
+      if(dims[item.dim])dims[item.dim].push(score);
+    });
+  });
+  const r={};
+  for(const d in dims){const a=dims[d];r[d]=a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):50;}
+  return r;
+}
+
+function findBestType(scores){
+  let best=null,bestDist=Infinity;
+  TYPES.forEach(t=>{
+    const d=Math.sqrt(Math.pow(scores.warmth-t.dims.warmth,2)+Math.pow(scores.control-t.dims.control,2)+Math.pow(scores.communication-t.dims.communication,2)+Math.pow(scores.pressure-t.dims.pressure,2));
+    if(d<bestDist){bestDist=d;best=t;}
+  });
+  return{type:best,match:Math.round(Math.max(0,(1-bestDist/200))*100)};
+}
+
+const DIM_LABELS={warmth:'情感回應性',control:'規範／管教程度',communication:'溝通開放性',pressure:'成就期待／壓力感'};
+const DIM_ENDS={warmth:['情感距離較遠','情感回應豐富'],control:['規範較少','管教程度高'],communication:['溝通較封閉','溝通非常開放'],pressure:['期待壓力較低','成就壓力較高']};
+
+function showResult(){
+  const scores=calcScores(),{type,match}=findBestType(scores),endTime=new Date().toISOString();
+  submitToSheets(scores,type,match,endTime);
+  const rc=document.getElementById('result-content');
+  rc.innerHTML=`
+    <p class="result-eyebrow">你的家庭互動模式分析</p>
+    <p class="result-intro">根據你的回答，你所能感受到的家庭互動模式較接近……</p>
+    <h2 class="result-type-name">${type.name}</h2>
+    <div class="result-icon-wrap">${buildSVG(type.id,62)}</div>
+    <div class="match-badge">與「${type.name}」的相符程度：${match}%</div>
+    <div class="result-card">
+      <div class="result-card-title">類型說明</div>
+      <p class="result-desc">${type.desc}</p>
+    </div>
+    <div class="result-card">
+      <div class="result-card-title">你的四個維度指數</div>
+      ${Object.entries(scores).map(([dim,val])=>`
+        <div class="dimension-row">
+          <div class="dimension-label"><span class="dimension-name">${DIM_LABELS[dim]}</span><span class="dimension-pct">${val}%</span></div>
+          <div class="dim-bar-outer"><div class="dim-bar-inner" style="width:0%" data-target="${val}"></div></div>
+          <div class="dim-ends"><span>${DIM_ENDS[dim][0]}</span><span>${DIM_ENDS[dim][1]}</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="result-card">
+      <div class="result-card-title">給你的觀察建議</div>
+      <div class="result-suggestion">${type.suggestion}</div>
+    </div>
+    <button class="restart-btn" onclick="startQuiz(state.identity)">重新作答</button>
+    <button class="all-types-btn" onclick="showAllTypes()">查看全部互動模式類型 →</button>`;
+  goTo('result');
+  setTimeout(()=>document.querySelectorAll('.dim-bar-inner[data-target]').forEach(b=>{b.style.width=b.dataset.target+'%';}),200);
+}
+
+function showAllTypes(){
+  document.getElementById('types-grid').innerHTML=TYPES.map(t=>`
+    <div class="type-card" onclick="openTypeModal('${t.id}')">
+      ${buildSVG(t.id,40).replace('width="40" height="40"','class="type-card-svg" width="40" height="40"')}
+      <div class="type-card-name">${t.name}</div>
+    </div>`).join('');
+  goTo('alltypes');
+}
+
+function openTypeModal(typeId){
+  const t=TYPES.find(x=>x.id===typeId);if(!t)return;
+  document.getElementById('modal-content').innerHTML=`
+    <div class="modal-svg-wrap">${buildSVG(t.id,36)}</div>
+    <div class="modal-name">${t.name}</div>
+    <div class="modal-dims">${t.tags}</div>
+    <p class="modal-desc">${t.desc}</p>`;
+  document.getElementById('type-modal').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('type-modal'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('type-modal').classList.remove('open');}
+
+function getDeviceType(){const ua=navigator.userAgent;if(/Mobi|Android|iPhone/i.test(ua))return'手機';if(/iPad|Tablet/i.test(ua))return'平板';return'電腦';}
+
+function submitToSheets(scores,type,match,endTime){
+  const SHEET_URL='YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+  if(SHEET_URL==='YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'){console.log('Sheets not configured',{identity:state.identity,scores,type:type.name,match});return;}
+  const payload={identity:state.identity==='child'?'孩子':'家長',warmth:scores.warmth,control:scores.control,communication:scores.communication,pressure:scores.pressure,resultType:type.name,matchScore:match,startTime:state.startTime,endTime,device:getDeviceType(),answers:JSON.stringify(state.questions.map((q,i)=>({question:q.text,dims:q.dims||[{dim:q.dim,dir:q.dir}],answer:state.answers[i]})))};
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(e=>console.log('Sheets error:',e));
+}
+</script>
+</body>
+</html>
